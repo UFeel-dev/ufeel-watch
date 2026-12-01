@@ -22,6 +22,10 @@ The receiving side is documented in [UFeel heart rate](https://github.com/UFeel-
 
 Only one workout can run at a time, so this conflicts with other workout apps.
 
+## Pairing
+
+Enter the code shown by the game (camera panel or startup check) above **Start**. The watch then sends `CODE:BPM`, and the game ignores packets without its code. Without a code, the watch sends `BPM`, which only games without pairing accept.
+
 ## Configuration
 
 Constants at the top of `HeartRateService.kt`:

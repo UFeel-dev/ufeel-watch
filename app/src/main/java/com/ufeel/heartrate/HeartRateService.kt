@@ -27,6 +27,8 @@ import java.util.concurrent.Executors
 
 private const val TARGET = "255.255.255.255"
 private const val PORT = 9999
+const val PREFERENCES = "ufeel"
+const val PAIRING_CODE = "pairing_code"
 
 class HeartRateService : Service() {
 
@@ -37,6 +39,7 @@ class HeartRateService : Service() {
 
     private val io = Executors.newSingleThreadExecutor()
     private var socket: DatagramSocket? = null
+    private var code = ""
     private lateinit var cm: ConnectivityManager
     private lateinit var wakeLock: PowerManager.WakeLock
     private val exercise by lazy { HealthServices.getClient(this).exerciseClient }
@@ -72,7 +75,7 @@ class HeartRateService : Service() {
 
     private fun send(bpm: Int) = io.execute {
         val s = socket ?: return@execute
-        val bytes = bpm.toString().toByteArray()
+        val bytes = (if (code.isEmpty()) "$bpm" else "$code:$bpm").toByteArray()
         runCatching {
             s.send(DatagramPacket(bytes, bytes.size, InetAddress.getByName(TARGET), PORT))
         }
@@ -81,6 +84,7 @@ class HeartRateService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (running) return START_NOT_STICKY
         running = true
+        code = getSharedPreferences(PREFERENCES, MODE_PRIVATE).getString(PAIRING_CODE, "").orEmpty()
 
         getSystemService(NotificationManager::class.java)
             .createNotificationChannel(
