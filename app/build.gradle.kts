@@ -13,8 +13,8 @@ android {
         applicationId = "com.ufeel.heartrate"
         minSdk = 30
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
 
     }
 
@@ -48,7 +48,7 @@ dependencies {
     implementation(libs.ui.graphics)
     implementation(libs.ui.tooling.preview)
     implementation(libs.wear.tooling.preview)
-    implementation("androidx.health:health-services-client:1.0.0")
+    implementation("androidx.health:health-services-client:1.1.0")
     implementation("com.google.guava:guava:33.4.0-android")
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.ui.test.junit4)
