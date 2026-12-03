@@ -24,7 +24,7 @@ Only one workout can run at a time, so this conflicts with other workout apps.
 
 ## Pairing
 
-Enter the code shown by the game (camera panel or startup check) above **Start**. The watch then sends `CODE:BPM`, and the game ignores packets without its code. Without a code, the watch sends `BPM`, which only games without pairing accept.
+Enter the code shown by the game (F1 panel or startup check) above **Start**. The watch then sends `CODE:BPM`, and the game ignores packets without its code. Without a code, the watch sends `BPM`, which only games without pairing accept.
 
 ## Configuration
 
