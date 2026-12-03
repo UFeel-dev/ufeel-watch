@@ -15,6 +15,7 @@ import android.os.PowerManager
 import androidx.health.services.client.ExerciseUpdateCallback
 import androidx.health.services.client.HealthServices
 import androidx.health.services.client.data.Availability
+import androidx.health.services.client.data.BatchingMode
 import androidx.health.services.client.data.DataType
 import androidx.health.services.client.data.ExerciseConfig
 import androidx.health.services.client.data.ExerciseLapSummary
@@ -113,14 +114,25 @@ class HeartRateService : Service() {
         )
 
         exercise.setUpdateCallback(heartRate)
+        val capabilities = exercise.getCapabilitiesAsync()
+        capabilities.addListener({
+            val supported = runCatching { capabilities.get().supportedBatchingModeOverrides }
+                .getOrDefault(emptySet())
+            startExercise(supported intersect setOf(BatchingMode.HEART_RATE_5_SECONDS))
+        }, mainExecutor)
+        return START_NOT_STICKY
+    }
+
+    private fun startExercise(batching: Set<BatchingMode>) {
+        if (!running) return
         exercise.startExerciseAsync(
             ExerciseConfig.builder(ExerciseType.WORKOUT)
                 .setDataTypes(setOf(DataType.HEART_RATE_BPM))
                 .setIsAutoPauseAndResumeEnabled(false)
                 .setIsGpsEnabled(false)
+                .setBatchingModeOverrides(batching)
                 .build()
         )
-        return START_NOT_STICKY
     }
 
     override fun onDestroy() {

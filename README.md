@@ -17,7 +17,7 @@ The receiving side is documented in [UFeel heart rate](https://github.com/UFeel-
 ## Use
 
 1. Connect the watch to the same Wi-Fi as your computer.
-2. Tap **Start**, accept the permissions, and keep the watch enabled and on your wrist.
+2. Tap **Start**, accept the permissions, and keep the watch on your wrist. The screen can turn off. The heart rate is still sent, every 5 seconds on watches that support it.
 3. Tap **Stop** when done.
 
 Only one workout can run at a time, so this conflicts with other workout apps.
