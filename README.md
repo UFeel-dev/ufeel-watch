@@ -6,6 +6,8 @@ Wear OS app that streams your heart rate over Wi-Fi (UDP) to the [UFeel library]
 
 The receiving side is documented in [UFeel heart rate](https://github.com/UFeel-dev/ufeel/blob/main/docs/heart-rate.md).
 
+> **No install needed:** UFeel also reads a watch over Bluetooth, through its built-in heart-rate broadcast or a heart-rate broadcast app from its store. See [Bluetooth strap or watch](https://github.com/UFeel-dev/ufeel/blob/main/docs/heart-rate.md#bluetooth-strap-or-watch).
+
 ## Install
 
 1. On the watch: Settings -> About watch -> Software -> tap **Software version** 7 times.
