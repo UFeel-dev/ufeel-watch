@@ -4,6 +4,14 @@
 
 ## Unreleased
 
+### Added
+
+- **Screen**: shows the heart rate sent, or what is missing (Wi-Fi, watch not worn, first measure).
+
+### Changed
+
+- **Pairing**: an incomplete code is refused.
+
 ### Fixed
 
 - **Screen**: the button and the code follow the measure when it stops by itself.

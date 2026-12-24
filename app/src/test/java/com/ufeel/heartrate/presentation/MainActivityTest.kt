@@ -37,7 +37,7 @@ class MainActivityTest {
     private fun open() = Robolectric.buildActivity(MainActivity::class.java).setup()
     private val MainActivity.button get() = findViewById<Button>(R.id.button)
     private val MainActivity.code get() = findViewById<EditText>(R.id.code)
-    private val MainActivity.problem get() = findViewById<TextView>(R.id.problem)
+    private val MainActivity.status get() = findViewById<TextView>(R.id.status)
 
     private fun startService() {
         service = Robolectric.buildService(TestService::class.java).create().startCommand(0, 1)
@@ -69,20 +69,34 @@ class MainActivityTest {
 
         assertEquals("4821", preferences.getString(PAIRING_CODE, null))
         assertEquals(HeartRateService::class.java.name, shadowOf(application).nextStartedService.component!!.className)
-        assertEquals(View.GONE, activity.problem.visibility)
+        assertEquals(View.GONE, activity.status.visibility)
     }
 
     @Test
     fun `refusing the sensor says what to do and starts nothing`() {
         val activity = open().get()
+        activity.code.setText("4821")
 
         activity.button.performClick()
         activity.answerPermissions(PackageManager.PERMISSION_DENIED)
 
         assertNull(shadowOf(application).nextStartedService)
-        assertEquals(View.VISIBLE, activity.problem.visibility)
-        assertEquals(activity.getString(R.string.permission_needed), activity.problem.text)
+        assertEquals(View.VISIBLE, activity.status.visibility)
+        assertEquals(activity.getString(R.string.permission_needed), activity.status.text)
         assertEquals("Start", activity.button.text)
+    }
+
+    @Test
+    fun `an incomplete code starts nothing`() {
+        for (code in listOf("", "48")) {
+            val activity = open().get()
+            activity.code.setText(code)
+
+            activity.button.performClick()
+
+            assertNull(shadowOf(activity).lastRequestedPermission)
+            assertEquals(activity.getString(R.string.incomplete_code), activity.status.text)
+        }
     }
 
     @Test
@@ -99,6 +113,7 @@ class MainActivityTest {
         startService()
         assertEquals("Stop", activity.button.text)
         assertFalse(activity.code.isEnabled)
+        assertEquals(activity.getString(R.string.waiting_for_wifi), activity.status.text)
 
         service!!.destroy()
         assertEquals("Start", activity.button.text)

@@ -18,11 +18,13 @@ import com.ufeel.heartrate.PAIRING_CODE
 import com.ufeel.heartrate.PREFERENCES
 import com.ufeel.heartrate.R
 
+private const val CODE_LENGTH = 4
+
 class MainActivity : ComponentActivity() {
 
     private lateinit var button: Button
     private lateinit var code: EditText
-    private lateinit var problem: TextView
+    private lateinit var status: TextView
 
     private val permissions = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -30,7 +32,7 @@ class MainActivity : ComponentActivity() {
         if (granted[Manifest.permission.BODY_SENSORS] == true)
             startForegroundService(Intent(this, HeartRateService::class.java))
         else
-            show(R.string.permission_needed)
+            show(getString(R.string.permission_needed))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -40,7 +42,7 @@ class MainActivity : ComponentActivity() {
             id = R.id.code
             hint = getString(R.string.game_code)
             inputType = InputType.TYPE_CLASS_NUMBER
-            filters = arrayOf(InputFilter.LengthFilter(8))
+            filters = arrayOf(InputFilter.LengthFilter(CODE_LENGTH))
             gravity = Gravity.CENTER
             setText(preferences.getString(PAIRING_CODE, ""))
         }
@@ -49,8 +51,10 @@ class MainActivity : ComponentActivity() {
             setOnClickListener {
                 if (HeartRateService.running) {
                     stopService(Intent(this@MainActivity, HeartRateService::class.java))
+                } else if (code.text.length != CODE_LENGTH) {
+                    show(getString(R.string.incomplete_code))
                 } else {
-                    preferences.edit().putString(PAIRING_CODE, code.text.toString().trim()).apply()
+                    preferences.edit().putString(PAIRING_CODE, code.text.toString()).apply()
                     permissions.launch(
                         arrayOf(
                             Manifest.permission.BODY_SENSORS,
@@ -60,8 +64,8 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
-        problem = TextView(this).apply {
-            id = R.id.problem
+        status = TextView(this).apply {
+            id = R.id.status
             gravity = Gravity.CENTER
         }
         setContentView(LinearLayout(this).apply {
@@ -69,7 +73,7 @@ class MainActivity : ComponentActivity() {
             gravity = Gravity.CENTER
             addView(code)
             addView(button)
-            addView(problem)
+            addView(status)
         })
         refresh()
     }
@@ -88,11 +92,14 @@ class MainActivity : ComponentActivity() {
     private fun refresh() {
         button.setText(if (HeartRateService.running) R.string.stop else R.string.start)
         code.isEnabled = !HeartRateService.running
-        show(HeartRateService.problem)
+        show(
+            HeartRateService.sent?.let { getString(R.string.sent, it) }
+                ?: (HeartRateService.problem ?: HeartRateService.waiting)?.let(::getString)
+        )
     }
 
-    private fun show(message: Int?) {
-        problem.text = message?.let(::getString)
-        problem.visibility = if (message == null) View.GONE else View.VISIBLE
+    private fun show(message: String?) {
+        status.text = message
+        status.visibility = if (message == null) View.GONE else View.VISIBLE
     }
 }

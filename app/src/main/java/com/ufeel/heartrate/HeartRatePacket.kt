@@ -1,4 +1,3 @@
 package com.ufeel.heartrate
 
-fun heartRatePacket(code: String, bpm: Int): ByteArray =
-    (if (code.isEmpty()) "$bpm" else "$code:$bpm").toByteArray()
+fun heartRatePacket(code: String, bpm: Int): ByteArray = "$code:$bpm".toByteArray()

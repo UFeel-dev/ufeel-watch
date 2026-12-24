@@ -5,6 +5,12 @@
     <string name="stop">Stop</string>
     <string name="channel">Heart rate</string>
     <string name="streaming">Streaming heart rate</string>
+    <string name="incomplete_code">Enter the 4 digits shown by the game</string>
+    <string name="waiting_for_wifi">Waiting for Wi-Fi</string>
+    <string name="wear_the_watch">Put the watch on your wrist</string>
+    <string name="measuring">Measuring</string>
+    <string name="send_failed">Cannot send on this Wi-Fi</string>
+    <string name="sent">%d BPM sent</string>
     <string name="permission_needed">Allow the heart rate sensor in the watch settings</string>
     <string name="sensor_unavailable">Heart rate sensor unavailable</string>
     <string name="interrupted">Stopped by another workout app</string>
