@@ -21,10 +21,13 @@ import androidx.health.services.client.data.ExerciseConfig
 import androidx.health.services.client.data.ExerciseLapSummary
 import androidx.health.services.client.data.ExerciseType
 import androidx.health.services.client.data.ExerciseUpdate
+import java.io.IOException
 import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetAddress
-import java.util.concurrent.Executors
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.ThreadPoolExecutor
+import java.util.concurrent.TimeUnit
 
 private const val TARGET = "255.255.255.255"
 private const val PORT = 9999
@@ -38,7 +41,10 @@ class HeartRateService : Service() {
         var running = false
     }
 
-    private val io = Executors.newSingleThreadExecutor()
+    // Drops the updates that still arrive after onDestroy instead of throwing.
+    private val io = ThreadPoolExecutor(
+        1, 1, 0L, TimeUnit.MILLISECONDS, LinkedBlockingQueue(), ThreadPoolExecutor.DiscardPolicy()
+    )
     private var socket: DatagramSocket? = null
     private var code = ""
     private lateinit var cm: ConnectivityManager
@@ -49,7 +55,7 @@ class HeartRateService : Service() {
         override fun onAvailable(network: Network) {
             io.execute {
                 socket?.close()
-                socket = DatagramSocket().also { network.bindSocket(it) }
+                socket = runCatching { openSocket(network) }.getOrNull()
             }
         }
 
@@ -72,6 +78,17 @@ class HeartRateService : Service() {
         override fun onRegistered() {}
         override fun onRegistrationFailed(throwable: Throwable) {}
         override fun onAvailabilityChanged(dataType: DataType<*, *>, availability: Availability) {}
+    }
+
+    private fun openSocket(network: Network): DatagramSocket {
+        val opened = DatagramSocket()
+        try {
+            network.bindSocket(opened)
+        } catch (failure: IOException) {
+            opened.close()
+            throw failure
+        }
+        return opened
     }
 
     private fun send(bpm: Int) = io.execute {
