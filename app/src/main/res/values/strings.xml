@@ -1,4 +1,11 @@
 <resources>
     <string name="app_name">UFeelHeartRate</string>
-    <string name="hello_world">Hello, %1$s!</string>
+    <string name="game_code">Game code</string>
+    <string name="start">Start</string>
+    <string name="stop">Stop</string>
+    <string name="channel">Heart rate</string>
+    <string name="streaming">Streaming heart rate</string>
+    <string name="permission_needed">Allow the heart rate sensor in the watch settings</string>
+    <string name="sensor_unavailable">Heart rate sensor unavailable</string>
+    <string name="interrupted">Stopped by another workout app</string>
 </resources>

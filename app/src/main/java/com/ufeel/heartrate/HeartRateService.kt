@@ -12,6 +12,7 @@ import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import android.os.IBinder
 import android.os.PowerManager
+import androidx.health.services.client.ExerciseClient
 import androidx.health.services.client.ExerciseUpdateCallback
 import androidx.health.services.client.HealthServices
 import androidx.health.services.client.data.Availability
@@ -34,12 +35,25 @@ private const val PORT = 9999
 const val PREFERENCES = "ufeel"
 const val PAIRING_CODE = "pairing_code"
 
-class HeartRateService : Service() {
+open class HeartRateService : Service() {
 
     companion object {
-        @Volatile
         var running = false
+            private set
+        var problem: Int? = null
+            private set
+        var onChange: (() -> Unit)? = null
+
+        private fun report(running: Boolean, problem: Int? = null) {
+            this.running = running
+            this.problem = problem
+            onChange?.invoke()
+        }
     }
+
+    protected open val exercise: ExerciseClient by lazy { HealthServices.getClient(this).exerciseClient }
+    protected open val target = TARGET
+    protected open val port = PORT
 
     // Drops the updates that still arrive after onDestroy instead of throwing.
     private val io = ThreadPoolExecutor(
@@ -49,7 +63,8 @@ class HeartRateService : Service() {
     private var code = ""
     private lateinit var cm: ConnectivityManager
     private lateinit var wakeLock: PowerManager.WakeLock
-    private val exercise by lazy { HealthServices.getClient(this).exerciseClient }
+    private var streaming = false
+    private var exerciseStarted = false
 
     private val wifi = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) {
@@ -69,6 +84,10 @@ class HeartRateService : Service() {
 
     private val heartRate = object : ExerciseUpdateCallback {
         override fun onExerciseUpdateReceived(update: ExerciseUpdate) {
+            if (exerciseStarted && update.exerciseStateInfo.state.isEnded) {
+                stop(R.string.interrupted)
+                return
+            }
             val bpm = update.latestMetrics.getData(DataType.HEART_RATE_BPM)
                 .lastOrNull()?.value?.toInt() ?: return
             send(bpm)
@@ -76,7 +95,7 @@ class HeartRateService : Service() {
 
         override fun onLapSummaryReceived(lapSummary: ExerciseLapSummary) {}
         override fun onRegistered() {}
-        override fun onRegistrationFailed(throwable: Throwable) {}
+        override fun onRegistrationFailed(throwable: Throwable) = stop(R.string.sensor_unavailable)
         override fun onAvailabilityChanged(dataType: DataType<*, *>, availability: Availability) {}
     }
 
@@ -93,26 +112,26 @@ class HeartRateService : Service() {
 
     private fun send(bpm: Int) = io.execute {
         val s = socket ?: return@execute
-        val bytes = (if (code.isEmpty()) "$bpm" else "$code:$bpm").toByteArray()
+        val bytes = heartRatePacket(code, bpm)
         runCatching {
-            s.send(DatagramPacket(bytes, bytes.size, InetAddress.getByName(TARGET), PORT))
+            s.send(DatagramPacket(bytes, bytes.size, InetAddress.getByName(target), port))
         }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (running) return START_NOT_STICKY
-        running = true
+        if (streaming) return START_NOT_STICKY
+        streaming = true
         code = getSharedPreferences(PREFERENCES, MODE_PRIVATE).getString(PAIRING_CODE, "").orEmpty()
 
         getSystemService(NotificationManager::class.java)
             .createNotificationChannel(
-                NotificationChannel("hr", "Heart rate", NotificationManager.IMPORTANCE_LOW)
+                NotificationChannel("hr", getString(R.string.channel), NotificationManager.IMPORTANCE_LOW)
             )
         startForeground(
             1,
             Notification.Builder(this, "hr")
                 .setSmallIcon(android.R.drawable.ic_menu_info_details)
-                .setContentTitle("Streaming heart rate")
+                .setContentTitle(getString(R.string.streaming))
                 .build(),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_HEALTH
         )
@@ -137,12 +156,13 @@ class HeartRateService : Service() {
                 .getOrDefault(emptySet())
             startExercise(supported intersect setOf(BatchingMode.HEART_RATE_5_SECONDS))
         }, mainExecutor)
+        report(running = true)
         return START_NOT_STICKY
     }
 
     private fun startExercise(batching: Set<BatchingMode>) {
-        if (!running) return
-        exercise.startExerciseAsync(
+        if (!streaming) return
+        val start = exercise.startExerciseAsync(
             ExerciseConfig.builder(ExerciseType.WORKOUT)
                 .setDataTypes(setOf(DataType.HEART_RATE_BPM))
                 .setIsAutoPauseAndResumeEnabled(false)
@@ -150,19 +170,34 @@ class HeartRateService : Service() {
                 .setBatchingModeOverrides(batching)
                 .build()
         )
+        start.addListener({
+            runCatching { start.get() }
+                .onSuccess { exerciseStarted = true }
+                .onFailure { stop(R.string.sensor_unavailable) }
+        }, mainExecutor)
+    }
+
+    private fun stop(reason: Int) {
+        if (!streaming) return
+        tearDown(reason)
+        stopSelf()
     }
 
     override fun onDestroy() {
-        if (running) {
-            exercise.endExerciseAsync()
-            exercise.clearUpdateCallbackAsync(heartRate)
-            cm.unregisterNetworkCallback(wifi)
-            io.execute { socket?.close(); socket = null }
-            io.shutdown()
-            wakeLock.release()
-            running = false
-        }
+        tearDown()
         super.onDestroy()
+    }
+
+    private fun tearDown(reason: Int? = null) {
+        if (!streaming) return
+        streaming = false
+        exercise.endExerciseAsync()
+        exercise.clearUpdateCallbackAsync(heartRate)
+        cm.unregisterNetworkCallback(wifi)
+        io.execute { socket?.close(); socket = null }
+        io.shutdown()
+        wakeLock.release()
+        report(running = false, reason)
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
