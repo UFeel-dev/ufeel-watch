@@ -14,7 +14,7 @@ The packet format is shared with [ufeel](https://github.com/UFeel-dev/ufeel/blob
 
 It needs the Android SDK (its path in `ANDROID_HOME`) but no watch. The tests replace the sensor, the Wi-Fi and the game.
 
-They cannot tell whether a real watch measures anything, so also run the app on one before you change how the exercise starts or stops.
+If you change how the exercise starts or stops, also run the app on a real watch.
 
 Add a test for every bug you fix and every feature you add.
 
