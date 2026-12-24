@@ -33,7 +33,7 @@ A watch runs one workout at a time. Starting UFeel ends the workout of another a
 
 ## Network format
 
-Each heart rate is one UDP packet, `CODE:BPM` such as `4821:72`, or `72` when no code is entered. A game with a pairing code ignores packets without it. Packets are not encrypted. [UFeel heart rate](https://github.com/UFeel-dev/ufeel/blob/main/docs/heart-rate.md) documents the receiving side.
+Each heart rate is one UDP packet, `CODE:BPM` such as `4821:72`, or `72` when no code is entered. A game with a pairing code ignores packets without it. Packets are not encrypted. For the receiving side, see [UFeel heart rate](https://github.com/UFeel-dev/ufeel/blob/main/docs/heart-rate.md).
 
 Two constants in [HeartRateService.kt](app/src/main/java/com/ufeel/heartrate/HeartRateService.kt) set where they go:
 
@@ -44,7 +44,7 @@ Two constants in [HeartRateService.kt](app/src/main/java/com/ufeel/heartrate/Hea
 
 ## Contribute
 
-[Contributing](CONTRIBUTING.md) explains how to run the tests and send a change. See also the [changelog](CHANGELOG.md) and how to [report a security problem](SECURITY.md).
+See [Contributing](CONTRIBUTING.md) to run the tests and send a change, the [changelog](CHANGELOG.md), and [Security](SECURITY.md) to report a vulnerability.
 
 ## License
 
