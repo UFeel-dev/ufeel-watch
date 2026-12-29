@@ -1,5 +1,5 @@
 [versions]
-agp = "9.5.0"
+agp = "9.5.3"
 activity = "1.8.0"
 coreSplashscreen = "1.2.0"
 guava = "33.4.0-android"
