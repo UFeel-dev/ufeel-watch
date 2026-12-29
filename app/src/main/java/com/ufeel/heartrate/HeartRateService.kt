@@ -64,7 +64,6 @@ open class HeartRateService : Service() {
     protected open val target = TARGET
     protected open val port = PORT
 
-    // Drops the updates that still arrive after onDestroy instead of throwing.
     private val io = ThreadPoolExecutor(
         1, 1, 0L, TimeUnit.MILLISECONDS, LinkedBlockingQueue(), ThreadPoolExecutor.DiscardPolicy()
     )

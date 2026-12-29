@@ -14,7 +14,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-// In Java because Kotlin cannot call the internal constructor of ExerciseUpdate.
 final class ExerciseUpdates {
 
     static ExerciseUpdate create(ExerciseState state, double... heartRates) {
