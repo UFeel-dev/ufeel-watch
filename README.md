@@ -8,11 +8,54 @@ You may not need it. UFeel also reads many watches over Bluetooth, without insta
 
 ## Install
 
-1. On the watch, open Settings -> About watch -> Software and tap **Software version** 7 times.
+You need [Android Studio](https://developer.android.com/studio), on a computer connected to the same Wi-Fi as the watch.
+
+### 1. Prepare the watch
+
+1. Open Settings -> About watch -> Software and tap **Software version** 7 times.
 2. In Settings -> Developer options, turn on **ADB debugging** and **Wireless debugging**.
-3. Open this project in Android Studio.
-4. In Device Manager -> Physical, choose **Pair using Wi-Fi**, then **Pair using pairing code**. Both devices must be on the same Wi-Fi. This 6-digit code is only for Android Studio.
-5. Select the watch and run the app.
+
+### 2. Install the app
+
+With Android Studio:
+
+1. On the welcome screen, choose **Clone Repository** and paste this URL. The first loading takes a few minutes.
+
+   ```text
+   https://github.com/UFeel-dev/ufeel-watch.git
+   ```
+
+2. In Device Manager, choose **Pair Devices Using Wi-Fi**, then **Pair using pairing code**.
+3. On the watch, open **Wireless debugging** -> **Pair new device**, and type its 6-digit code in Android Studio.
+4. Select the watch at the top of the window and click **Run**.
+
+Or in a terminal, on Linux, with Git and Java 17 or later:
+
+1. Download the project:
+
+   ```sh
+   git clone https://github.com/UFeel-dev/ufeel-watch.git
+   cd ufeel-watch
+   export ANDROID_HOME="$HOME/Android/Sdk"
+   export PATH="$ANDROID_HOME/platform-tools:$PATH"
+   ```
+
+   On macOS, `ANDROID_HOME` is `$HOME/Library/Android/sdk`.
+
+2. On the watch, open **Wireless debugging** -> **Pair new device**. Replace the address and the code with the ones it shows:
+
+   ```sh
+   adb pair 192.168.1.20:37000 123456
+   ```
+
+3. Go back to the **Wireless debugging** screen. It shows another port. Replace the address again:
+
+   ```sh
+   adb connect 192.168.1.20:41000
+   ./gradlew installDebug
+   ```
+
+**UFeelHeartRate** is now in the apps of the watch. Turn off **Wireless debugging** when you are done, it uses battery.
 
 ## Use
 
@@ -57,7 +100,7 @@ The app only reads the heart rate, between **Start** and **Stop**, and sends it 
 
 ## Contribute
 
-See [Contributing](CONTRIBUTING.md) to run the tests and send a change, the [changelog](CHANGELOG.md), and [Security](SECURITY.md) to report a vulnerability.
+See [Contributing](CONTRIBUTING.md) to run the tests and send a change, the [changelog](CHANGELOG.md), the [roadmap](ROADMAP.md), and [Security](SECURITY.md) to report a vulnerability.
 
 ## License
 
